@@ -37,9 +37,26 @@ export function Paywall({ onClose }: { onClose?: () => void }) {
         {premium ? (
           <>
             <p id="paywall-title" className="text-lg text-hot">{copy.paywall.active}</p>
-            <button type="button" className="mt-3 min-h-12 rounded-2xl border border-line px-4" onClick={() => void portal(usePlayer.getState().subscription.customerId)}>
+            <button
+              type="button"
+              className="mt-3 min-h-12 rounded-2xl border border-line px-4"
+              onClick={() => {
+                void fetch("/api/stripe/portal", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({}),
+                })
+                  .then((response) => response.json())
+                  .then((body: { url?: string }) => {
+                    if (body.url) window.location.href = body.url;
+                    else setNote(copy.paywall.account);
+                  })
+                  .catch(() => setNote(copy.paywall.account));
+              }}
+            >
               {copy.paywall.portal}
             </button>
+            {note ? <p className="mt-3 text-base">{note}</p> : null}
           </>
         ) : (
           <>
@@ -65,16 +82,6 @@ export function Paywall({ onClose }: { onClose?: () => void }) {
       </section>
     </div>
   );
-}
-
-async function portal(customerId?: string) {
-  const response = await fetch("/api/stripe/portal", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ customerId }),
-  });
-  const body = (await response.json()) as { url?: string };
-  if (body.url) window.location.href = body.url;
 }
 
 export function unlockFromConfirm(

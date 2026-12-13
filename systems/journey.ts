@@ -40,4 +40,10 @@ export const PLACEMENT_GAMES: readonly GameId[] = [
   "fold-up",
 ];
 
+/** Players who say they are new swap Fold Up for Firefly Catch. */
+export function placementLineup(newToGames: boolean | null): readonly GameId[] {
+  if (!newToGames) return PLACEMENT_GAMES;
+  return ["radar-rush", "night-market", "switchback", "firefly-catch"];
+}
+
 export const DAILY_GAMES: readonly GameId[] = GAME_ORDER;

@@ -36,6 +36,7 @@ export interface GameExtras {
   rememberedCleared?: boolean;
   vaultIntro?: { itemKey: string; pairKey: string | null }[];
   vaultGrades?: { cardId: string; itemKey: string; correct: boolean; sevenDay: boolean }[];
+  companionLevel?: number;
 }
 
 export interface PlayedTrial {

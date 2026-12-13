@@ -11,7 +11,6 @@ export async function POST(request: Request) {
   const session = await stripe.checkout.sessions.retrieve(body.sessionId);
   if (session.status !== "complete") return NextResponse.json({ error: "incomplete" }, { status: 409 });
   const plan = session.metadata?.plan === "year" ? "year" : "month";
-  const customerId = typeof session.customer === "string" ? session.customer : undefined;
   let status: "trialing" | "active" = "active";
   let currentPeriodEnd: string | undefined;
   if (typeof session.subscription === "string") {
@@ -20,5 +19,5 @@ export async function POST(request: Request) {
     const end = subscription.items.data[0]?.current_period_end ?? subscription.trial_end;
     if (end) currentPeriodEnd = new Date(end * 1000).toISOString();
   }
-  return NextResponse.json({ status, plan, currentPeriodEnd, customerId });
+  return NextResponse.json({ status, plan, currentPeriodEnd });
 }

@@ -5,7 +5,14 @@ import type { GameId } from "@/games/ids";
 
 export type SessionKind = "placement" | "daily" | "free" | "challenge";
 
-const PLANS: Record<Exclude<GameId, "vault">, Record<SessionKind, PlanCounts>> = {
+const STANDARD: Record<SessionKind, PlanCounts> = {
+  daily: { warmup: 1, core: 3, boss: 1, cooldown: 1 },
+  free: { warmup: 1, core: 4, boss: 1, cooldown: 1 },
+  placement: { warmup: 1, core: 2, boss: 0, cooldown: 1 },
+  challenge: { warmup: 0, core: 2, boss: 0, cooldown: 1 },
+};
+
+const PLANS: Partial<Record<GameId, Record<SessionKind, PlanCounts>>> = {
   "radar-rush": {
     daily: { warmup: 2, core: 5, boss: 2, cooldown: 2 },
     free: { warmup: 2, core: 6, boss: 2, cooldown: 2 },
@@ -30,6 +37,10 @@ const PLANS: Record<Exclude<GameId, "vault">, Record<SessionKind, PlanCounts>> =
     placement: { warmup: 1, core: 3, boss: 0, cooldown: 1 },
     challenge: { warmup: 0, core: 2, boss: 1, cooldown: 1 },
   },
+  "maze-companion": STANDARD,
+  waterworks: STANDARD,
+  "day-planner": STANDARD,
+  "rule-detective": STANDARD,
 };
 
 export function planFor(
@@ -38,12 +49,14 @@ export function planFor(
   vault: readonly VaultCard[] = [],
   today = "2026-01-01",
 ): PlanCounts {
-  if (game !== "vault") return PLANS[game][kind];
-  const due = dueCards(vault, today).length;
-  if (due === 0) return { warmup: 1, core: 0, boss: 0, cooldown: 1 };
-  const reviews = Math.min(4, due);
-  if (kind === "placement") return { warmup: 1, core: reviews, boss: 0, cooldown: 1 };
-  return { warmup: 1, core: Math.max(1, reviews - 1), boss: due > 2 ? 1 : 0, cooldown: 1 };
+  if (game === "vault") {
+    const due = dueCards(vault, today).length;
+    if (due === 0) return { warmup: 1, core: 0, boss: 0, cooldown: 1 };
+    const reviews = Math.min(4, due);
+    if (kind === "placement") return { warmup: 1, core: reviews, boss: 0, cooldown: 1 };
+    return { warmup: 1, core: Math.max(1, reviews - 1), boss: due > 2 ? 1 : 0, cooldown: 1 };
+  }
+  return PLANS[game]?.[kind] ?? STANDARD[kind];
 }
 
 /** Night 2 uses a slightly longer Radar core so a personal best is likely. */

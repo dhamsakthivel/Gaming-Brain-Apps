@@ -18,4 +18,10 @@ export type AnalyticsEventName =
   | "paywall_viewed"
   | "trial_started"
   | "subscribed"
-  | "nps_submitted";
+  | "nps_submitted"
+  | "companion_level_up"
+  | "companion_shortcut_shown"
+  | "ladder_duel_completed"
+  | "town_grew"
+  | "sky_card_created"
+  | "rule_cracked";

@@ -4,13 +4,9 @@ import type { SessionSummary } from "@/engine/session";
 import { gradeCard, introduceCard, type VaultCard } from "@/engine/spaced";
 import type { GameId } from "@/games/ids";
 import { GAME_ORDER } from "@/games/ids";
-import { foldLevels } from "@/games/fold-up/levels";
-import { marketLevels } from "@/games/night-market/levels";
-import { radarLevels } from "@/games/radar-rush/levels";
-import { switchLevels } from "@/games/switchback/levels";
-import { vaultLevels } from "@/games/vault/levels";
+import { placementLineup } from "@/systems/journey";
 import { clamp } from "@/lib/number";
-import { START_LEVEL, betterMetric, statForMetric, vaultStat, memoryStat } from "@/systems/metrics";
+import { START_LEVEL, betterMetric, levelCount, statForMetric, vaultStat, memoryStat } from "@/systems/metrics";
 import { freshStreak, repairStreak, completeDaily, type StreakState } from "@/systems/streaks";
 
 export interface GameProgress {
@@ -73,17 +69,11 @@ export interface PlayerData {
   userId: string | null;
   pendingBest: { gameId: GameId; metric: number } | null;
   dailyDraft: { date: string; seed: number; tiles: DailyGameTile[] } | null;
+  newToGames: boolean | null;
 }
 
 export function levelMax(game: GameId): number {
-  const table: Record<GameId, number> = {
-    "radar-rush": radarLevels.length,
-    "night-market": marketLevels.length,
-    switchback: switchLevels.length,
-    "fold-up": foldLevels.length,
-    vault: vaultLevels.length,
-  };
-  return table[game] - 1;
+  return levelCount(game) - 1;
 }
 
 export function freshGame(game: GameId): GameProgress {
@@ -119,13 +109,7 @@ export function freshPlayer(anonId: string, createdAt: string, timezone: string)
     npsDay7: null,
     npsDay30: null,
     modeByGame: {},
-    games: {
-      "radar-rush": freshGame("radar-rush"),
-      "night-market": freshGame("night-market"),
-      switchback: freshGame("switchback"),
-      "fold-up": freshGame("fold-up"),
-      vault: freshGame("vault"),
-    },
+    games: Object.fromEntries(GAME_ORDER.map((id) => [id, freshGame(id)])) as Record<GameId, GameProgress>,
     streak: freshStreak(today),
     vault: [],
     sevenDayKeys: [],
@@ -137,7 +121,17 @@ export function freshPlayer(anonId: string, createdAt: string, timezone: string)
     userId: null,
     pendingBest: null,
     dailyDraft: null,
+    newToGames: null,
   };
+}
+
+/** Older saves predate later games. Fill any missing row. */
+export function withAllGames<T extends PlayerData>(data: T): T {
+  const games = { ...data.games };
+  for (const id of GAME_ORDER) {
+    if (!games[id]) games[id] = freshGame(id);
+  }
+  return { ...data, games, newToGames: data.newToGames ?? null };
 }
 
 export function modeFor(data: PlayerData, game: GameId): Mode {
@@ -247,15 +241,14 @@ export function applySession(data: PlayerData, summary: SessionSummary, today: s
     next = { ...next, regularLantern: true };
   }
   if (summary.gameId === "vault") next = applyVault(next, summary, today);
-  const placed = PLACEMENT_DONE_GAMES.every((id) => (id === summary.gameId ? true : next.games[id].sessionsCompleted > 0));
+  const lineup = placementLineup(data.newToGames);
+  const placed = lineup.every((id) => (id === summary.gameId ? true : next.games[id].sessionsCompleted > 0));
   if (summary.kind === "placement" && placed) next = { ...next, placementDone: true };
   return { data: next, personalBest };
 }
 
-const PLACEMENT_DONE_GAMES: readonly GameId[] = ["radar-rush", "night-market", "switchback", "fold-up"];
-
 export function applyDaily(data: PlayerData, result: DailyResult, nowIso: string): { data: PlayerData; milestone: 3 | 7 | 30 | null; streakKind: string } {
-  if (data.dailyByDate[result.date]?.games.length === GAME_ORDER.length) {
+  if ((data.dailyByDate[result.date]?.games.length ?? 0) >= 5) {
     return { data, milestone: null, streakKind: "same-day" };
   }
   const streak = completeDaily(data.streak, result.date, nowIso);

@@ -12,11 +12,21 @@ export function browserOrigin(request: Request): string {
   return new URL(request.url).origin;
 }
 
-/** Allow same-origin writes. Stripe's own webhook is authenticated separately. */
+/** Allow same-origin writes. A missing Sec-Fetch-Site header is not enough. Stripe's webhook is authenticated separately. */
 export function allowsBrowserWrite(request: Request): boolean {
   const site = request.headers.get("sec-fetch-site");
-  if (site === "same-origin" || site === "none") return true;
-  if (site) return false;
-  const origin = request.headers.get("origin");
-  return Boolean(origin && origin !== "null");
+  return site === "same-origin" || site === "none";
+}
+
+/** Redirect targets come from the configured site or the request URL, never the Origin header. */
+export function siteOrigin(request: Request): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      /* fall through */
+    }
+  }
+  return new URL(request.url).origin;
 }

@@ -11,6 +11,7 @@ import {
   applyRepair,
   applySession,
   freshPlayer,
+  withAllGames,
   type DailyResult,
   type PlayerData,
   type SubscriptionState,
@@ -35,11 +36,12 @@ export const usePlayer = create<PlayerStore>()(
       onRehydrateStorage: () => (state) => {
         const current = state ?? usePlayer.getState();
         const first = !current.anonId || current.anonId === "pending";
+        const filled = withAllGames(current);
         usePlayer.setState({
-          ...current,
-          anonId: first ? crypto.randomUUID() : current.anonId,
-          createdAt: first ? new Date().toISOString() : current.createdAt,
-          timezone: first ? browserTimeZone() : current.timezone || browserTimeZone(),
+          ...filled,
+          anonId: first ? crypto.randomUUID() : filled.anonId,
+          createdAt: first ? new Date().toISOString() : filled.createdAt,
+          timezone: first ? browserTimeZone() : filled.timezone || browserTimeZone(),
           hydrated: true,
         });
       },
@@ -75,6 +77,10 @@ export function saveDraft(date: string, seed: number, tiles: DailyResult["games"
 
 export function clearDraft(): void {
   usePlayer.setState({ dailyDraft: null, hydrated: true });
+}
+
+export function setNewToGames(value: boolean): void {
+  usePlayer.setState({ newToGames: value, hydrated: true });
 }
 
 export function setGameMode(game: GameId, mode: Mode): void {

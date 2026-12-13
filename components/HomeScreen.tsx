@@ -7,22 +7,25 @@ import { LegalLine, TopBar } from "@/components/Chrome";
 import { Paywall, unlockFromConfirm } from "@/components/Paywall";
 import { copy } from "@/content/copy";
 import { localDateString } from "@/lib/dates";
-import { commitRepair, markReveal, markSavePrompt, playerToday, setNps, usePlayer } from "@/lib/player";
-import { GAME_ORDER } from "@/games/ids";
-import type { GameId } from "@/games/ids";
+import { commitRepair, markReveal, markSavePrompt, playerToday, setNewToGames, setNps, usePlayer } from "@/lib/player";
+import { GAME_ORDER, STAT_FOR_GAME, STAT_ORDER } from "@/games/ids";
+import type { GameId, StatId } from "@/games/ids";
 import { journeyFlags } from "@/systems/journey";
-import { worldSeedFor } from "@/systems/daily";
+import { dailyRoster, worldSeedFor } from "@/systems/daily";
 import { isPremium, memorySheetStat } from "@/systems/progress";
 import { track } from "@/systems/analytics";
 import { theme } from "@/theme/default";
 import { resultLine } from "@/lib/result-line";
 
-const STATS = [
-  { id: "reflex" as const, game: "radar-rush" as const, accent: theme.game["radar-rush"].accent },
-  { id: "memory" as const, game: "night-market" as const, accent: theme.game["night-market"].accent },
-  { id: "focus" as const, game: "switchback" as const, accent: theme.game.switchback.accent },
-  { id: "space" as const, game: "fold-up" as const, accent: theme.game["fold-up"].accent },
-];
+const ACCENT: Record<StatId, string> = {
+  reflex: theme.game["radar-rush"].accent,
+  memory: theme.game["night-market"].accent,
+  focus: theme.game.switchback.accent,
+  space: theme.game["fold-up"].accent,
+  logic: theme.color.mist,
+  words: theme.color.gold,
+  numbers: theme.color.lantern,
+};
 
 export function HomeScreen() {
   const data = usePlayer();
@@ -58,8 +61,9 @@ export function HomeScreen() {
   const today = playerToday();
   const first = localDateString(new Date(data.createdAt), data.timezone || "UTC");
   const flags = journeyFlags(first, today, data.revealSeen);
-  const done = data.dailyByDate[today]?.games.length === GAME_ORDER.length;
   const world = worldSeedFor();
+  const roster = dailyRoster(world.seed);
+  const done = (data.dailyByDate[today]?.games.length ?? 0) >= roster.length;
   const premium = isPremium(data.subscription);
   const memory = memorySheetStat(data);
 
@@ -70,6 +74,20 @@ export function HomeScreen() {
       </a>
       <TopBar />
       <div id="loop" className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pb-6">
+        {data.newToGames == null ? (
+          <section className="card p-5">
+            <p className="text-lg">{copy.newPlayer.ask}</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className="min-h-12 rounded-2xl bg-lantern px-4 text-bg" onClick={() => setNewToGames(true)}>
+                {copy.newPlayer.yes}
+              </button>
+              <button type="button" className="min-h-12 rounded-2xl border border-line px-4" onClick={() => setNewToGames(false)}>
+                {copy.newPlayer.no}
+              </button>
+            </div>
+          </section>
+        ) : null}
+
         <section className="grid gap-3">
           <div>
             <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.home.pick}</p>
@@ -103,7 +121,7 @@ export function HomeScreen() {
           <p className="mt-3 max-w-xl text-lg text-muted">{data.placementDone ? copy.home.body : copy.home.placementBody}</p>
           <p className="mt-2 text-base text-muted">{copy.home.worldSeed(world.utcDate)}</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            {GAME_ORDER.map((id) => {
+            {roster.map((id) => {
               const tile = data.dailyByDate[today]?.games.find((game) => game.gameId === id);
               return <GamePip key={id} id={id} tier={tile?.tier} />;
             })}
@@ -149,17 +167,21 @@ export function HomeScreen() {
           <h2 className="font-display text-3xl">{copy.home.sheet}</h2>
           {!data.placementDone ? <p className="mt-2 text-muted">{copy.home.sheetEmpty}</p> : null}
           <div className="mt-3 grid grid-cols-2 gap-3">
-            {STATS.map((stat) => {
-              const value = stat.id === "memory" ? memory : lastStat(data.games[stat.game].trend);
-              return (
-                <article key={stat.id} className="card p-4">
-                  <p className="text-sm uppercase tracking-[0.14em]" style={{ color: stat.accent }}>
-                    {copy.statsNames[stat.id]}
+            {STAT_ORDER.flatMap((stat) => {
+              const games = GAME_ORDER.filter((id) => STAT_FOR_GAME[id] === stat && data.games[id].sessionsCompleted > 0);
+              const primary = games[0];
+              if (!primary) return [];
+              const trend = data.games[primary].trend;
+              const value = stat === "memory" && data.games["night-market"].sessionsCompleted > 0 ? memory : lastStat(trend);
+              return [
+                <article key={stat} className="card p-4">
+                  <p className="text-sm uppercase tracking-[0.14em]" style={{ color: ACCENT[stat] }}>
+                    {copy.statsNames[stat]}
                   </p>
                   <p className="mt-2 font-display text-4xl">{value == null ? "—" : value < 36 ? copy.stats.warming : value}</p>
-                  <Spark points={data.games[stat.game].trend.map((point) => point.stat)} color={stat.accent} />
-                </article>
-              );
+                  <Spark points={trend.map((point) => point.stat)} color={ACCENT[stat]} />
+                </article>,
+              ];
             })}
           </div>
         </section>
@@ -219,6 +241,7 @@ function lastStat(trend: { stat: number }[]): number | null {
 }
 
 function blurb(id: GameId): string {
+  if (id in copy.blurbs) return copy.blurbs[id as keyof typeof copy.blurbs];
   if (id === "radar-rush") return copy.radar.blurb;
   if (id === "night-market") return copy.market.blurb;
   if (id === "switchback") return copy.switch.blurb;

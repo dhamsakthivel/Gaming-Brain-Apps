@@ -6,10 +6,9 @@ import { LegalLine, TopBar } from "@/components/Chrome";
 import { Paywall } from "@/components/Paywall";
 import { PlayScreen } from "@/components/PlayScreen";
 import { copy } from "@/content/copy";
-import { GAME_ORDER } from "@/games/ids";
 import type { GameId } from "@/games/ids";
 import { clearDraft, commitDaily, commitSession, playerToday, saveDraft, usePlayer } from "@/lib/player";
-import { dailyGameSeeds, worldSeedFor } from "@/systems/daily";
+import { dailyGameSeeds, dailyRoster, worldSeedFor } from "@/systems/daily";
 import { track } from "@/systems/analytics";
 import type { DailyGameTile } from "@/systems/progress";
 import { isPremium } from "@/systems/progress";
@@ -22,7 +21,8 @@ export function DailyScreen() {
   const [index, setIndex] = useState(existing.length);
   const [tiles, setTiles] = useState<DailyGameTile[]>(existing);
   const [breath, setBreath] = useState(false);
-  const [done, setDone] = useState(data.dailyByDate[today]?.games.length === GAME_ORDER.length);
+  const roster = dailyRoster(world.seed);
+  const [done, setDone] = useState((data.dailyByDate[today]?.games.length ?? 0) >= roster.length);
 
   if (!data.hydrated) return <p className="p-8 text-lg text-muted">{copy.daily.eyebrow}</p>;
   if (!data.placementDone) {
@@ -41,10 +41,10 @@ export function DailyScreen() {
       </main>
     );
   }
-  if (done) return <DailyDone tiles={data.dailyByDate[today]?.games ?? tiles} seed={world.seed} premium={isPremium(data.subscription)} />;
+  if (done) return <DailyDone tiles={data.dailyByDate[today]?.games ?? tiles} seed={world.seed} roster={roster} premium={isPremium(data.subscription)} />;
 
-  const gameId = GAME_ORDER[index];
-  if (!gameId) return <DailyDone tiles={tiles} seed={world.seed} premium={isPremium(data.subscription)} />;
+  const gameId = roster[index];
+  if (!gameId) return <DailyDone tiles={tiles} seed={world.seed} roster={roster} premium={isPremium(data.subscription)} />;
   if (breath) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5">
@@ -72,7 +72,7 @@ export function DailyScreen() {
         const tile: DailyGameTile = { gameId: summary.gameId, tier: summary.tier, metric: summary.metric };
         const nextTiles = [...tiles, tile];
         setTiles(nextTiles);
-        if (index + 1 >= GAME_ORDER.length) {
+        if (index + 1 >= roster.length) {
           const result = commitDaily({ date: today, seed: world.seed, games: nextTiles }, new Date().toISOString());
           clearDraft();
           track("daily_run_completed", { seed: world.seed });
@@ -89,7 +89,7 @@ export function DailyScreen() {
   );
 }
 
-function DailyDone({ tiles, seed, premium }: { tiles: DailyGameTile[]; seed: number; premium: boolean }) {
+function DailyDone({ tiles, seed, roster, premium }: { tiles: DailyGameTile[]; seed: number; roster: GameId[]; premium: boolean }) {
   const [offer, setOffer] = useState(!premium);
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8">
@@ -97,7 +97,7 @@ function DailyDone({ tiles, seed, premium }: { tiles: DailyGameTile[]; seed: num
       <h1 className="font-display text-5xl">{copy.daily.doneTitle}</h1>
       <p className="text-lg text-muted">{copy.daily.doneBody}</p>
       <div className="grid grid-cols-5 gap-2">
-        {GAME_ORDER.map((id) => {
+        {roster.map((id) => {
           const tile = tiles.find((item) => item.gameId === id);
           return (
             <div key={id} className="card flex aspect-square flex-col items-center justify-center p-2 text-center">
@@ -111,15 +111,15 @@ function DailyDone({ tiles, seed, premium }: { tiles: DailyGameTile[]; seed: num
       <Link href={`/c/${seed}`} className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-ink text-lg text-bg">
         {copy.daily.share}
       </Link>
-      <ShareRow seed={seed} tiles={tiles} />
+      <ShareRow seed={seed} tiles={tiles} roster={roster} />
       {offer && !premium ? <Paywall onClose={() => setOffer(false)} /> : null}
       <Link href="/" className="text-center text-muted">{copy.a11y.navHome}</Link>
     </main>
   );
 }
 
-function ShareRow({ seed, tiles }: { seed: number; tiles: DailyGameTile[] }) {
-  const tiers = GAME_ORDER.map((id) => tiles.find((tile) => tile.gameId === id)?.tier ?? "finish").join(",");
+function ShareRow({ seed, tiles, roster }: { seed: number; tiles: DailyGameTile[]; roster: GameId[] }) {
+  const tiers = roster.map((id) => tiles.find((tile) => tile.gameId === id)?.tier ?? "finish").join(",");
   const href = `/api/og/daily?seed=${seed}&t=${tiers}&size=wide`;
   return (
     <a href={href} className="text-center text-hot" onClick={() => track("share_card_created", { card: "daily", seed })}>
