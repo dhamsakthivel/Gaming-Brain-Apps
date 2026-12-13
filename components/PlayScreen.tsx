@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FoldLesson } from "@/components/FoldLesson";
 import { SessionRunner } from "@/components/SessionRunner";
 import { copy } from "@/content/copy";
 import type { Mode } from "@/engine/difficulty";
@@ -87,14 +88,20 @@ export function PlayScreen({
 
 function HowTo({ gameId, onStart, onExit }: { gameId: GameId; onStart: () => void; onExit: () => void }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 py-8">
       <p className="text-sm uppercase tracking-[0.16em] text-lantern">{copy.games[gameId]}</p>
       <h1 className="mt-2 font-display text-5xl">{copy.instruct.title}</h1>
-      <ol className="mt-5 list-decimal space-y-3 pl-5 text-lg">
+      <h2 className="mt-6 text-sm uppercase tracking-[0.16em] text-muted">{copy.instruct.goalLabel}</h2>
+      <p className="mt-2 text-lg">{copy.instruct.goal[gameId]}</p>
+      <h2 className="mt-6 text-sm uppercase tracking-[0.16em] text-muted">{copy.instruct.rulesLabel}</h2>
+      <ol className="mt-3 list-decimal space-y-3 pl-5 text-lg">
         {copy.instruct.steps[gameId].map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
+      {gameId === "fold-up" ? <FoldLesson /> : null}
+      <h2 className="mt-6 text-sm uppercase tracking-[0.16em] text-muted">{copy.instruct.exampleLabel}</h2>
+      <p className="mt-2 text-lg text-hot">{copy.instruct.example[gameId]}</p>
       <button type="button" className="mt-6 min-h-14 rounded-2xl bg-lantern px-5 text-lg text-bg" onClick={onStart}>
         {copy.instruct.start}
       </button>
