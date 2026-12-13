@@ -16,6 +16,42 @@ export const copy = {
     motionOff: "Calmer motion",
     close: "Close",
   },
+  instruct: {
+    title: "How to play",
+    start: "Start",
+    steps: {
+      "radar-rush": [
+        "A ship and a mark flash, then vanish.",
+        "Pick the ship you saw in the centre. Keys 1 and 2.",
+        "Then tap where the mark sat: 12, 1:30, 3, 4:30, 6, 7:30, 9, or 10:30.",
+        "Both have to be right. A miss shows the answer, then the next flash starts.",
+      ],
+      "night-market": [
+        "Customers walk up one at a time. Watch each order while it says Listen.",
+        "When the orders are gone, serve the people in that same order.",
+        "Tap the dishes, then That's the order. The dishes can be in any order on the plate.",
+        "If someone says Actually — add…, that extra dish belongs on their plate too.",
+      ],
+      switchback: [
+        "Send each item left or right before it reaches the junction.",
+        "Colour: amber goes left. Teal and iris go right.",
+        "Shape: a disc goes left. A diamond or a bolt goes right.",
+        "The sign flips. When colour and shape disagree, follow the sign.",
+      ],
+      "fold-up": [
+        "A flat net of six squares is shown.",
+        "Pick which of the four cubes that net folds into. Keys 1 to 4.",
+        "Then watch the net fold.",
+        "At the start, the marks matter more than which way they point.",
+      ],
+      vault: [
+        "A short reel of objects plays. Watch each one.",
+        "Tap when they are in. On a later night the door asks which one you saw.",
+        "Sometimes it asks what was paired with an object.",
+        "A hit comes back after a longer wait. A miss comes back the next night.",
+      ],
+    },
+  },
   home: {
     eyebrow: "Tonight's loop",
     title: "Five games. One sitting.",

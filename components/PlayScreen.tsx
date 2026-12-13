@@ -30,6 +30,8 @@ export function PlayScreen({
   const data = usePlayer();
   const [game, setGame] = useState<GameModule | null>(null);
   const [failed, setFailed] = useState(false);
+  const [startedFor, setStartedFor] = useState<GameId | null>(null);
+  const ready = startedFor === gameId;
 
   useEffect(() => {
     let live = true;
@@ -45,6 +47,10 @@ export function PlayScreen({
       live = false;
     };
   }, [gameId]);
+
+  if (!ready) {
+    return <HowTo gameId={gameId} onStart={() => setStartedFor(gameId)} onExit={onExit} />;
+  }
 
   if (!data.hydrated || !game) {
     return (
@@ -76,5 +82,25 @@ export function PlayScreen({
       onComplete={onComplete}
       onExit={onExit}
     />
+  );
+}
+
+function HowTo({ gameId, onStart, onExit }: { gameId: GameId; onStart: () => void; onExit: () => void }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5">
+      <p className="text-sm uppercase tracking-[0.16em] text-lantern">{copy.games[gameId]}</p>
+      <h1 className="mt-2 font-display text-5xl">{copy.instruct.title}</h1>
+      <ol className="mt-5 list-decimal space-y-3 pl-5 text-lg">
+        {copy.instruct.steps[gameId].map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <button type="button" className="mt-6 min-h-14 rounded-2xl bg-lantern px-5 text-lg text-bg" onClick={onStart}>
+        {copy.instruct.start}
+      </button>
+      <button type="button" className="mt-3 min-h-12 text-base text-muted" onClick={onExit}>
+        {copy.a11y.back}
+      </button>
+    </main>
   );
 }
