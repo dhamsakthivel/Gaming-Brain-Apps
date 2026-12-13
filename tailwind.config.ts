@@ -1,0 +1,42 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./app/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./games/**/*.{ts,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        bg: "var(--bg)",
+        raised: "var(--bg-raised)",
+        sunk: "var(--bg-sunk)",
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        lantern: "var(--lantern)",
+        hot: "var(--lantern-hot)",
+        mist: "var(--mist)",
+        iris: "var(--iris)",
+        gold: "var(--gold)",
+        blossom: "var(--blossom)",
+        line: "var(--line)",
+        paper: "var(--paper)",
+        onpaper: "var(--ink-on-paper)",
+      },
+      fontFamily: {
+        display: "var(--font-display), Georgia, serif",
+        body: "var(--font-body), sans-serif",
+      },
+      borderRadius: {
+        card: "var(--radius-card)",
+      },
+      fontSize: {
+        base: ["1.0625rem", "1.55"],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
