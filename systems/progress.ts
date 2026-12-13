@@ -28,6 +28,7 @@ export interface GameProgress {
   trend: { date: string; stat: number }[];
   recentCorrect: boolean[];
   missedFoldSeed: number | null;
+  lastResult: { tier: Tier; metric: number | null; hits: number; trials: number } | null;
 }
 
 export interface DailyGameTile {
@@ -101,6 +102,7 @@ export function freshGame(game: GameId): GameProgress {
     trend: [],
     recentCorrect: [],
     missedFoldSeed: null,
+    lastResult: null,
   };
 }
 
@@ -226,6 +228,12 @@ export function applySession(data: PlayerData, summary: SessionSummary, today: s
     trend: stat == null ? game.trend : withTrend(game.trend, today, stat),
     recentCorrect,
     missedFoldSeed,
+    lastResult: {
+      tier: summary.tier,
+      metric,
+      hits: summary.trials.filter((trial) => trial.correct).length,
+      trials: summary.trials.length,
+    },
   };
   let next: PlayerData = {
     ...data,

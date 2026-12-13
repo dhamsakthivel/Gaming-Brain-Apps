@@ -15,6 +15,7 @@ import { worldSeedFor } from "@/systems/daily";
 import { isPremium, memorySheetStat } from "@/systems/progress";
 import { track } from "@/systems/analytics";
 import { theme } from "@/theme/default";
+import { resultLine } from "@/lib/result-line";
 
 const STATS = [
   { id: "reflex" as const, game: "radar-rush" as const, accent: theme.game["radar-rush"].accent },
@@ -69,9 +70,36 @@ export function HomeScreen() {
       </a>
       <TopBar />
       <div id="loop" className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pb-6">
+        <section className="grid gap-3">
+          <div>
+            <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.home.pick}</p>
+            <h1 className="mt-2 font-display text-5xl leading-none">{copy.home.games}</h1>
+            <p className="mt-3 max-w-xl text-lg text-muted">{copy.home.testBody}</p>
+          </div>
+          {GAME_ORDER.map((id) => {
+            const last = data.games[id].lastResult;
+            return (
+              <Link key={id} href={`/play/${id}`} className="card flex items-center justify-between gap-4 px-4 py-4">
+                <span>
+                  <span className="block text-xl">{copy.games[id]}</span>
+                  <span className="block text-base text-muted">{blurb(id)}</span>
+                  {last ? (
+                    <span className="mt-2 block text-lg text-hot">
+                      {copy.tier[last.tier]} · {resultLine(id, last.metric)} · {copy.home.hits(last.hits, last.trials)}
+                    </span>
+                  ) : (
+                    <span className="mt-2 block text-base text-muted">{copy.home.noResult}</span>
+                  )}
+                </span>
+                <span className="shrink-0 rounded-2xl bg-lantern px-4 py-2 text-lg text-bg">{last ? copy.home.again : copy.home.play}</span>
+              </Link>
+            );
+          })}
+        </section>
+
         <section className="card glow p-6">
           <p className="text-sm uppercase tracking-[0.18em] text-lantern">{done ? copy.home.doneTitle : copy.home.eyebrow}</p>
-          <h1 className="mt-2 font-display text-5xl leading-none">{done ? copy.home.doneBody : data.placementDone ? copy.home.title : copy.home.placement}</h1>
+          <h2 className="mt-2 font-display text-4xl leading-none">{done ? copy.home.doneBody : data.placementDone ? copy.home.title : copy.home.placement}</h2>
           <p className="mt-3 max-w-xl text-lg text-muted">{data.placementDone ? copy.home.body : copy.home.placementBody}</p>
           <p className="mt-2 text-base text-muted">{copy.home.worldSeed(world.utcDate)}</p>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -134,24 +162,6 @@ export function HomeScreen() {
               );
             })}
           </div>
-        </section>
-
-        <section className="grid gap-3">
-          <h2 className="font-display text-3xl">{copy.home.games}</h2>
-          {GAME_ORDER.map((id) => (
-            <Link key={id} href={data.placementDone && (premium || !done) ? `/play/${id}` : "/"} className="card flex items-center justify-between px-4 py-4" onClick={(event) => {
-              if (!premium && data.placementDone) {
-                event.preventDefault();
-                setPaywall(true);
-              }
-            }}>
-              <span>
-                <span className="block text-xl">{copy.games[id]}</span>
-                <span className="text-base text-muted">{blurb(id)}</span>
-              </span>
-              <span className="text-hot">{premium ? copy.home.freePlay : copy.home.locked}</span>
-            </Link>
-          ))}
         </section>
 
         {data.streak.pendingRepair ? (
