@@ -1,0 +1,28 @@
+/** Gameplay numbers for Kite Festival. Final breath targets need a psychologist's review. */
+export const Tuning = {
+  exhaleThresholdDb: 10,
+  exhaleReleaseDb: 6,
+  exhaleHoldMs: 300,
+  exhaleReleaseMs: 250,
+  noisyFloorDb: -30,
+  calibrateMs: 3000,
+  paceStepSeconds: 0.5,
+  targetCycleSeconds: 10,
+  listenCycles: 3,
+  exhaleShare: 0.6,
+  shortExhaleRatio: 0.5,
+  gatePassRatio: 0.75,
+  gateStretchRatio: 0.85,
+  gateWindow: 6,
+  companionIdleMs: 6000,
+  bubbleGapMs: 20000,
+  sunstones: { 1: 10, 3: 20, 5: 30 } as Record<1 | 3 | 5, number>,
+  palette: {
+    dawn: "#F28C38",
+    sky: "#7EC8E3",
+    leaf: "#6BAA5B",
+    earth: "#B5651D",
+    night: "#1F2A44",
+    cream: "#FFF6E5",
+  },
+};

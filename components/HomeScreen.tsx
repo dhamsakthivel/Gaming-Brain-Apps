@@ -115,6 +115,15 @@ export function HomeScreen() {
           })}
         </section>
 
+        <section className="card p-5">
+          <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.valley.eyebrow}</p>
+          <h2 className="mt-2 font-display text-4xl">{copy.valley.title}</h2>
+          <p className="mt-2 text-lg text-muted">{copy.valley.body}</p>
+          <Link href="/valley" className="mt-4 inline-flex min-h-14 items-center rounded-2xl bg-lantern px-5 text-lg text-bg">
+            {copy.valley.open}
+          </Link>
+        </section>
+
         <section className="card glow p-6">
           <p className="text-sm uppercase tracking-[0.18em] text-lantern">{done ? copy.home.doneTitle : copy.home.eyebrow}</p>
           <h2 className="mt-2 font-display text-4xl leading-none">{done ? copy.home.doneBody : data.placementDone ? copy.home.title : copy.home.placement}</h2>
