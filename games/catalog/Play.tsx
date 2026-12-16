@@ -37,34 +37,74 @@ function RoundView({
     <div className="flex flex-1 flex-col gap-4">
       <p className="text-sm uppercase tracking-[0.14em] text-lantern">{round.twist}</p>
       <p className="text-xl">{round.prompt}</p>
-      {round.kind === "choice" ? <ChoiceView round={round} onPick={finish} /> : null}
-      {round.kind === "study" ? <StudyView round={round} onPick={finish} /> : null}
-      {round.kind === "multi" ? <MultiView round={round} onPick={finish} /> : null}
-      {round.kind === "order" ? <OrderView round={round} onPick={finish} /> : null}
+      {round.kind === "choice" ? <ChoiceView round={round} onPick={finish} motion={!reducedMotion} /> : null}
+      {round.kind === "study" ? <StudyView round={round} onPick={finish} motion={!reducedMotion} /> : null}
+      {round.kind === "multi" ? <MultiView round={round} onPick={finish} motion={!reducedMotion} /> : null}
+      {round.kind === "order" ? <OrderView round={round} onPick={finish} motion={!reducedMotion} /> : null}
       {round.kind === "go" ? <GoView round={round} onPick={finish} /> : null}
       {round.kind === "wait" ? <WaitView round={round} onPick={finish} /> : null}
       {round.kind === "rhythm" ? <RhythmView round={round} onPick={finish} reducedMotion={reducedMotion} /> : null}
       {round.kind === "flash" ? <FlashView round={round} onPick={finish} /> : null}
-      {round.kind === "dual" ? <DualView round={round} onPick={finish} /> : null}
+      {round.kind === "dual" ? <DualView round={round} onPick={finish} motion={!reducedMotion} /> : null}
       {round.kind === "track" ? <TrackView round={round} onPick={finish} reducedMotion={reducedMotion} /> : null}
       {round.kind === "slide" ? <SlideView round={round} onPick={finish} /> : null}
     </div>
   );
 }
 
-function ChoiceView({ round, onPick }: { round: CatalogRound; onPick: (choice: string) => void }) {
+function faceFor(label: string): { color: string; radius: string } {
+  let hash = 0;
+  for (const char of label) hash = (hash * 33 + char.charCodeAt(0)) % 997;
+  const colors = ["#7EC8E3", "#F28C38", "#F2C14E", "#A598FF", "#7EE0C6", "#F0A0C0"];
+  const radii = ["999px", "18px", "40% 60% 50% 50%", "8px 28px"];
+  return { color: colors[hash % colors.length] ?? colors[0]!, radius: radii[hash % radii.length] ?? "18px" };
+}
+
+function FaceButton({
+  label,
+  onClick,
+  selected,
+  motion,
+  index,
+  wide,
+}: {
+  label: string;
+  onClick: () => void;
+  selected?: boolean;
+  motion: boolean;
+  index: number;
+  wide?: boolean;
+}) {
+  const face = faceFor(label);
+  const long = label.length > 24 || wide === true;
   return (
-    <div className="grid gap-3">
-      {round.options.map((option) => (
-        <button key={option.id} type="button" className="min-h-14 rounded-2xl bg-ink px-4 text-left text-lg text-bg" onClick={() => onPick(option.id)}>
-          {option.label}
-        </button>
+    <button
+      type="button"
+      className={`play-press min-h-16 px-4 text-lg ${motion && !long ? "play-drift" : ""} ${long ? "w-full text-left" : "w-[46%]"}`}
+      style={{
+        background: selected ? "#F0A05A" : face.color,
+        color: "#07111F",
+        borderRadius: long ? "18px" : face.radius,
+        animationDelay: `${index * 0.18}s`,
+      }}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ChoiceView({ round, onPick, motion }: { round: CatalogRound; onPick: (choice: string) => void; motion: boolean }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      {round.options.map((option, index) => (
+        <FaceButton key={option.id} label={option.label} index={index} motion={motion} onClick={() => onPick(option.id)} />
       ))}
     </div>
   );
 }
 
-function StudyView({ round, onPick }: { round: CatalogRound; onPick: (choice: string) => void }) {
+function StudyView({ round, onPick, motion }: { round: CatalogRound; onPick: (choice: string) => void; motion: boolean }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setShow(true), 1600);
@@ -79,24 +119,24 @@ function StudyView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
       </ul>
     );
   }
-  return <ChoiceView round={round} onPick={onPick} />;
+  return <ChoiceView round={round} onPick={onPick} motion={motion} />;
 }
 
-function MultiView({ round, onPick }: { round: CatalogRound; onPick: (choice: string) => void }) {
+function MultiView({ round, onPick, motion }: { round: CatalogRound; onPick: (choice: string) => void; motion: boolean }) {
   const [picked, setPicked] = useState<string[]>([]);
   return (
-    <div className="grid gap-3">
-      {round.options.map((option) => {
+    <div className="flex flex-wrap justify-center gap-3">
+      {round.options.map((option, index) => {
         const on = picked.includes(option.id);
         return (
-          <button
+          <FaceButton
             key={option.id}
-            type="button"
-            className={`min-h-14 rounded-2xl px-4 text-left text-lg ${on ? "bg-lantern text-bg" : "bg-ink text-bg"}`}
+            label={option.label}
+            index={index}
+            motion={motion}
+            selected={on}
             onClick={() => setPicked((current) => (current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id]))}
-          >
-            {option.label}
-          </button>
+          />
         );
       })}
       <button type="button" className="min-h-14 rounded-2xl border border-line text-lg" onClick={() => onPick([...picked].sort().join("|"))}>
@@ -106,16 +146,14 @@ function MultiView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
   );
 }
 
-function OrderView({ round, onPick }: { round: CatalogRound; onPick: (choice: string) => void }) {
+function OrderView({ round, onPick, motion }: { round: CatalogRound; onPick: (choice: string) => void; motion: boolean }) {
   const [order, setOrder] = useState<string[]>([]);
   const remaining = round.options.filter((option) => !order.includes(option.id));
   return (
-    <div className="grid gap-3">
-      <p className="text-base text-muted">{order.map((id) => round.options.find((option) => option.id === id)?.label).filter(Boolean).join(" · ") || copy.catalog.orderHint}</p>
-      {remaining.map((option) => (
-        <button key={option.id} type="button" className="min-h-14 rounded-2xl bg-ink px-4 text-left text-lg text-bg" onClick={() => setOrder((current) => [...current, option.id])}>
-          {option.label}
-        </button>
+    <div className="flex flex-wrap justify-center gap-3">
+      <p className="w-full text-base text-muted">{order.map((id) => round.options.find((option) => option.id === id)?.label).filter(Boolean).join(" · ") || copy.catalog.orderHint}</p>
+      {remaining.map((option, index) => (
+        <FaceButton key={option.id} label={option.label} index={index} motion={motion} onClick={() => setOrder((current) => [...current, option.id])} />
       ))}
       <button type="button" className="min-h-14 rounded-2xl border border-line text-lg" onClick={() => onPick(order.join("|"))}>
         {copy.catalog.done}
@@ -137,7 +175,7 @@ function GoView({ round, onPick }: { round: CatalogRound; onPick: (choice: strin
     };
   }, [round.answer, round.delayMs, round.windowMs]);
   return (
-    <button type="button" className="min-h-40 rounded-3xl text-3xl" style={{ background: stopped ? "#F0A05A" : "#7EE0C6", color: "#07111F" }} onClick={() => onPick("tap")}>
+    <button type="button" className="play-pulse min-h-40 rounded-3xl text-3xl" style={{ background: stopped ? "#F0A05A" : "#7EE0C6", color: "#07111F" }} onClick={() => onPick("tap")}>
       {stopped ? copy.catalog.stop : copy.catalog.go}
     </button>
   );
@@ -152,7 +190,7 @@ function WaitView({ round, onPick }: { round: CatalogRound; onPick: (choice: str
   return (
     <div className="grid gap-3">
       <button type="button" className="min-h-14 rounded-2xl bg-ink text-lg text-bg" onClick={() => onPick("small")}>{copy.catalog.small}</button>
-      <button type="button" className="min-h-14 rounded-2xl bg-lantern text-lg text-bg disabled:opacity-40" disabled={!ready} onClick={() => onPick("big")}>
+      <button type="button" className={`min-h-14 rounded-2xl bg-lantern text-lg text-bg disabled:opacity-40 ${ready ? "play-pulse" : ""}`} disabled={!ready} onClick={() => onPick("big")}>
         {ready ? copy.catalog.big : copy.catalog.waiting}
       </button>
     </div>
@@ -176,7 +214,7 @@ function RhythmView({ round, onPick, reducedMotion }: { round: CatalogRound; onP
   return (
     <button
       type="button"
-      className="min-h-40 rounded-full text-2xl"
+      className="play-pulse min-h-40 rounded-full text-2xl"
       style={{ background: open ? "#7EE0C6" : "#1C2430", color: open ? "#07111F" : "#F4EDE2" }}
       onClick={() => {
         if (open) hits.current += 1;
@@ -211,7 +249,7 @@ function FlashView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
   return (
     <button
       type="button"
-      className="min-h-40 rounded-3xl text-3xl"
+      className="play-pulse min-h-40 rounded-3xl text-3xl"
       style={{ background: item.mark === "good" ? "#F0C14A" : "#243044", color: "#F4EDE2" }}
       onClick={() => {
         if (item.mark === "good") hits.current += 1;
@@ -223,24 +261,20 @@ function FlashView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
   );
 }
 
-function DualView({ round, onPick }: { round: CatalogRound; onPick: (choice: string) => void }) {
+function DualView({ round, onPick, motion }: { round: CatalogRound; onPick: (choice: string) => void; motion: boolean }) {
   const left = round.options.filter((option) => option.id.startsWith("L:"));
   const right = round.options.filter((option) => option.id.startsWith("R:"));
   const [pick, setPick] = useState<{ left?: string; right?: string }>({});
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-2">
-        {left.map((option) => (
-          <button key={option.id} type="button" className={`min-h-14 rounded-2xl text-lg ${pick.left === option.id ? "bg-lantern text-bg" : "bg-ink text-bg"}`} onClick={() => setPick((current) => ({ ...current, left: option.id }))}>
-            {option.label}
-          </button>
+        {left.map((option, index) => (
+          <FaceButton wide key={option.id} label={option.label} index={index} motion={motion} selected={pick.left === option.id} onClick={() => setPick((current) => ({ ...current, left: option.id }))} />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        {right.map((option) => (
-          <button key={option.id} type="button" className={`min-h-14 rounded-2xl text-lg ${pick.right === option.id ? "bg-lantern text-bg" : "bg-ink text-bg"}`} onClick={() => setPick((current) => ({ ...current, right: option.id }))}>
-            {option.label}
-          </button>
+      <div className="flex flex-wrap justify-center gap-2">
+        {right.map((option, index) => (
+          <FaceButton wide key={option.id} label={option.label} index={index + 2} motion={motion} selected={pick.right === option.id} onClick={() => setPick((current) => ({ ...current, right: option.id }))} />
         ))}
       </div>
       <button type="button" className="min-h-14 rounded-2xl border border-line text-lg" onClick={() => onPick(`${pick.left ?? ""}|${pick.right ?? ""}`)}>

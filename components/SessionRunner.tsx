@@ -42,7 +42,10 @@ export function SessionRunner({
   );
   const [round, setRound] = useState<unknown>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [cheer, setCheer] = useState<string>(copy.session.lure);
+  const [lights, setLights] = useState(0);
   const [leave, setLeave] = useState(false);
+  const streak = useRef(0);
   const played = useRef<PlayedRound[]>([]);
   const origin = useRef(0);
   const busy = useRef(false);
@@ -150,13 +153,22 @@ export function SessionRunner({
     });
     playSound(scored.correct ? "ok" : "close", data.settings.sound);
     const next = pushTrial(run, scored.correct, clock());
-    if (!scored.correct && scored.explanation) {
-      setNote(scored.explanation);
-      window.setTimeout(() => {
-        setNote(null);
-        advance(next);
-      }, 1000);
-      return;
+    if (!scored.correct) {
+      streak.current = 0;
+      setLights(0);
+      setCheer(copy.session.lure);
+      if (scored.explanation) {
+        setNote(scored.explanation);
+        window.setTimeout(() => {
+          setNote(null);
+          advance(next);
+        }, 1000);
+        return;
+      }
+    } else {
+      streak.current += 1;
+      setLights(streak.current);
+      setCheer(streak.current >= 3 ? copy.session.run(streak.current) : copy.session.nice);
     }
     advance(next);
   }
@@ -170,9 +182,14 @@ export function SessionRunner({
         <button type="button" className="min-h-11 rounded-full px-3 text-base text-muted" onClick={() => setLeave(true)}>
           {copy.a11y.back}
         </button>
-        <p className="text-base text-hot">{view ? copy.phases[view.phase] : copy.session.done}</p>
+        <p className="text-base text-hot">{cheer}</p>
         <p className="text-base capitalize text-muted">{mode}</p>
       </header>
+      <div className="mb-3 flex items-center gap-2" aria-label={copy.session.lights}>
+        {Array.from({ length: 8 }, (_, index) => (
+          <span key={index} className={`h-3 w-3 rounded-full ${index < Math.min(lights, 8) ? "bg-lantern" : "bg-line"}`} />
+        ))}
+      </div>
       {note ? (
         <div className="card mb-3 px-4 py-3 text-center text-lg" role="status">
           {note}

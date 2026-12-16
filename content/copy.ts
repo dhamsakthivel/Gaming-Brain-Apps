@@ -235,6 +235,10 @@ export const copy = {
     next: "Next",
     done: "That's the round",
     of: (index: number, total: number) => `${index} of ${total}`,
+    lure: "One more is waiting.",
+    nice: "Nice.",
+    run: (count: number) => `${count} in a row`,
+    lights: "Your row",
   },
   tier: {
     finish: "Closed",
