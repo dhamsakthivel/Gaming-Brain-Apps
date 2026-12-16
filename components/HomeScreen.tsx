@@ -8,7 +8,8 @@ import { Paywall, unlockFromConfirm } from "@/components/Paywall";
 import { copy } from "@/content/copy";
 import { localDateString } from "@/lib/dates";
 import { commitRepair, markReveal, markSavePrompt, playerToday, setNewToGames, setNps, usePlayer } from "@/lib/player";
-import { GAME_ORDER, STAT_FOR_GAME, STAT_ORDER } from "@/games/ids";
+import { CATALOG_IDS, GAME_ORDER, LAUNCH_ORDER, STAT_FOR_GAME, STAT_ORDER } from "@/games/ids";
+import { CATALOG, CATALOG_CATEGORIES } from "@/games/catalog/defs";
 import type { GameId, StatId } from "@/games/ids";
 import { journeyFlags } from "@/systems/journey";
 import { dailyRoster, worldSeedFor } from "@/systems/daily";
@@ -25,6 +26,10 @@ const ACCENT: Record<StatId, string> = {
   logic: theme.color.mist,
   words: theme.color.gold,
   numbers: theme.color.lantern,
+  mind: theme.color.iris,
+  courage: theme.color.gold,
+  vision: theme.color.lantern,
+  money: theme.color.mist,
 };
 
 export function HomeScreen() {
@@ -94,7 +99,7 @@ export function HomeScreen() {
             <h1 className="mt-2 font-display text-5xl leading-none">{copy.home.games}</h1>
             <p className="mt-3 max-w-xl text-lg text-muted">{copy.home.testBody}</p>
           </div>
-          {GAME_ORDER.map((id) => {
+          {LAUNCH_ORDER.map((id) => {
             const last = data.games[id].lastResult;
             return (
               <Link key={id} href={`/play/${id}`} className="card flex items-center justify-between gap-4 px-4 py-4">
@@ -114,6 +119,40 @@ export function HomeScreen() {
             );
           })}
         </section>
+
+        <section className="card p-5">
+          <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.paths.eyebrow}</p>
+          <h2 className="mt-2 font-display text-4xl">{copy.paths.title}</h2>
+          <p className="mt-2 text-lg text-muted">{copy.paths.body}</p>
+          <Link href="/paths" className="mt-4 inline-flex min-h-14 items-center rounded-2xl bg-lantern px-5 text-lg text-bg">
+            {copy.paths.open}
+          </Link>
+        </section>
+
+        {CATALOG_CATEGORIES.map((category) => (
+          <section key={category} className="grid gap-3">
+            <h2 className="font-display text-4xl">{copy.catalog.categories[category]}</h2>
+            {CATALOG_IDS.filter((id) => CATALOG[id].category === category).map((id) => {
+              const last = data.games[id].lastResult;
+              return (
+                <Link key={id} href={`/play/${id}`} className="card flex items-center justify-between gap-4 px-4 py-4">
+                  <span>
+                    <span className="block text-xl">{copy.games[id]}</span>
+                    <span className="block text-base text-muted">{blurb(id)}</span>
+                    {last ? (
+                      <span className="mt-2 block text-lg text-hot">
+                        {copy.tier[last.tier]} · {resultLine(id, last.metric)} · {copy.home.hits(last.hits, last.trials)}
+                      </span>
+                    ) : (
+                      <span className="mt-2 block text-base text-muted">{copy.home.noResult}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 rounded-2xl bg-lantern px-4 py-2 text-lg text-bg">{last ? copy.home.again : copy.home.play}</span>
+                </Link>
+              );
+            })}
+          </section>
+        ))}
 
         <section className="card p-5">
           <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.valley.eyebrow}</p>

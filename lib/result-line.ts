@@ -1,5 +1,6 @@
 import { copy } from "@/content/copy";
 import type { GameId } from "@/games/ids";
+import { isCatalogId } from "@/games/ids";
 import { statForMetric } from "@/systems/metrics";
 
 export function resultLine(id: GameId, metric: number | null): string {
@@ -43,6 +44,7 @@ function formatRaw(id: GameId, metric: number): string {
     case "rule-detective":
       return copy.detective.metric(n);
     default: {
+      if (isCatalogId(id)) return copy.catalog.metric(n);
       const neverId: never = id;
       return String(neverId);
     }

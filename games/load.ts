@@ -1,8 +1,14 @@
-import type { GameId } from "@/games/ids";
+import type { CatalogId, GameId } from "@/games/ids";
+import { GAME_ORDER, isCatalogId } from "@/games/ids";
 import type { GameModule } from "@/games/types";
 
 export async function loadGame(id: GameId): Promise<GameModule> {
-  switch (id) {
+  if (isCatalogId(id)) {
+    const mod = await import("@/games/catalog/modules");
+    return mod.catalogModule(id);
+  }
+  const launch: Exclude<GameId, CatalogId> = id;
+  switch (launch) {
     case "radar-rush":
       return (await import("@/games/radar-rush")).radarRush;
     case "night-market":
@@ -34,28 +40,12 @@ export async function loadGame(id: GameId): Promise<GameModule> {
     case "rule-detective":
       return (await import("@/games/rule-detective")).ruleDetective;
     default: {
-      const neverId: never = id;
+      const neverId: never = launch;
       throw new Error(`Unknown game ${String(neverId)}`);
     }
   }
 }
 
 export function isGameId(value: string): value is GameId {
-  return (
-    value === "radar-rush" ||
-    value === "night-market" ||
-    value === "switchback" ||
-    value === "fold-up" ||
-    value === "vault" ||
-    value === "firefly-catch" ||
-    value === "star-map" ||
-    value === "maze-companion" ||
-    value === "waterworks" ||
-    value === "word-ladder" ||
-    value === "market-maths" ||
-    value === "day-planner" ||
-    value === "quick-draw" ||
-    value === "rearview" ||
-    value === "rule-detective"
-  );
+  return (GAME_ORDER as readonly string[]).includes(value);
 }

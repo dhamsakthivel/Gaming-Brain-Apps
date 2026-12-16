@@ -1,4 +1,5 @@
 import type { GameId } from "@/games/types";
+import { isCatalogId, type LaunchId } from "@/games/ids";
 import { planLevels } from "@/games/day-planner/levels";
 import { fireflyLevels } from "@/games/firefly-catch/levels";
 import { foldLevels } from "@/games/fold-up/levels";
@@ -58,6 +59,7 @@ export function vaultStat(sevenDayKeys: number): number {
 }
 
 export function statForMetric(game: GameId, metric: number): number {
+  if (isCatalogId(game)) return clamp(Math.round(metric), 1, 100);
   if (game === "radar-rush") return reflexStat(metric);
   if (game === "night-market" || game === "star-map" || game === "rearview") return memoryStat(metric);
   if (game === "switchback") return focusStat(metric);
@@ -68,7 +70,8 @@ export function statForMetric(game: GameId, metric: number): number {
 }
 
 export function levelCount(game: GameId): number {
-  const table: Record<GameId, number> = {
+  if (isCatalogId(game)) return 8;
+  const table: Record<LaunchId, number> = {
     "radar-rush": radarLevels.length,
     "night-market": marketLevels.length,
     switchback: switchLevels.length,
@@ -88,7 +91,7 @@ export function levelCount(game: GameId): number {
   return table[game];
 }
 
-export const START_LEVEL: Record<GameId, number> = {
+const LAUNCH_START: Record<LaunchId, number> = {
   "radar-rush": 8,
   "night-market": 2,
   switchback: 4,
@@ -105,3 +108,8 @@ export const START_LEVEL: Record<GameId, number> = {
   rearview: 0,
   "rule-detective": 0,
 };
+
+export function startLevel(game: GameId): number {
+  if (isCatalogId(game)) return 0;
+  return LAUNCH_START[game];
+}

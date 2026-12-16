@@ -6,7 +6,7 @@ import type { GameId } from "@/games/ids";
 import { GAME_ORDER } from "@/games/ids";
 import { placementLineup } from "@/systems/journey";
 import { clamp } from "@/lib/number";
-import { START_LEVEL, betterMetric, levelCount, statForMetric, vaultStat, memoryStat } from "@/systems/metrics";
+import { betterMetric, levelCount, startLevel, statForMetric, vaultStat, memoryStat } from "@/systems/metrics";
 import { freshStreak, repairStreak, completeDaily, type StreakState } from "@/systems/streaks";
 
 export interface GameProgress {
@@ -78,7 +78,7 @@ export function levelMax(game: GameId): number {
 
 export function freshGame(game: GameId): GameProgress {
   return {
-    currentLevel: START_LEVEL[game],
+    currentLevel: startLevel(game),
     correctRun: 0,
     bestMetric: null,
     day1Metric: null,

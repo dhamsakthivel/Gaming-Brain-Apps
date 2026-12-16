@@ -1,7 +1,7 @@
 import { dailySeed, mixSeed, mulberry32 } from "@/engine/rng";
 import { utcDateString } from "@/lib/dates";
 import type { GameId } from "@/games/ids";
-import { GAME_ORDER, MEMORY_GAMES, REFLEX_GAMES, SPEED_GAMES, STAT_FOR_GAME } from "@/games/ids";
+import { GAME_ORDER, MEMORY_GAMES, MINDSET_GAMES, PACE_FOR_GAME, REFLEX_GAMES, SPEED_GAMES, STAT_FOR_GAME } from "@/games/ids";
 
 export function worldSeedFor(date = new Date()): { utcDate: string; seed: number } {
   const utcDate = utcDateString(date);
@@ -44,17 +44,32 @@ export function dailyRoster(seed: number): GameId[] {
     const stat = STAT_FOR_GAME[candidate];
     const count = chosen.filter((id) => STAT_FOR_GAME[id] === stat).length;
     if (count >= 2) continue;
+    const mindset = chosen.filter((id) => MINDSET_GAMES.includes(id)).length;
+    if (MINDSET_GAMES.includes(candidate) && mindset >= 1) continue;
     chosen.push(candidate);
   }
   const order = shuffle(rng, chosen);
   const speed = order.filter((id) => SPEED_GAMES.includes(id));
   const rest = order.filter((id) => !SPEED_GAMES.includes(id));
-  if (speed.length < 2) return order;
+  if (speed.length < 2) return separatePace(order);
   const first = speed[0]!;
   const second = speed[1]!;
   const bridge = rest[0];
   if (!bridge) return order;
-  return [first, bridge, second, ...rest.slice(1)];
+  return separatePace([first, bridge, second, ...rest.slice(1)]);
+}
+
+function separatePace(order: GameId[]): GameId[] {
+  const next = [...order];
+  for (let i = 1; i < next.length; i += 1) {
+    if (PACE_FOR_GAME[next[i]!] !== PACE_FOR_GAME[next[i - 1]!]) continue;
+    const swap = next.findIndex((id, index) => index > i && PACE_FOR_GAME[id] !== PACE_FOR_GAME[next[i - 1]!]);
+    if (swap < 0) continue;
+    const moved = next[swap]!;
+    next[swap] = next[i]!;
+    next[i] = moved;
+  }
+  return next;
 }
 
 export const DAILY_COUNT = 5;
