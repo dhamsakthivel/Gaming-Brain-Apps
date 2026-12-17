@@ -1,3 +1,4 @@
+import { captureEvent } from "@/lib/posthog";
 import type { AnalyticsEventName } from "@/systems/events";
 
 export interface TrackedEvent {
@@ -30,16 +31,8 @@ export function track(name: AnalyticsEventName, props: Record<string, string | n
 }
 
 async function send(event: TrackedEvent): Promise<void> {
-  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key) return;
-  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
   try {
-    const posthog = (await import("posthog-js")).default;
-    if (!posthog.__loaded) {
-      posthog.init(key, { api_host: host, capture_pageview: false, persistence: "localStorage" });
-      posthog.identify(userId);
-    }
-    posthog.capture(event.name, event.props);
+    await captureEvent(userId, event.name, event.props);
   } catch {
     // Analytics must never block play.
   }
