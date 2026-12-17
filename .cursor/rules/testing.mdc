@@ -1,0 +1,18 @@
+---
+description: Testing rules for Vitest, Playwright, and game simulations
+alwaysApply: true
+---
+- Run `npm test` (Vitest) after logic changes and `npx playwright test` before marking any milestone or game done.
+- Never delete, skip, or weaken a test to make it pass. Fix the code instead.
+- Test distribution: focus the majority of tests on fast Vitest unit tests (`engine/`, `games/*/generate.ts`, `games/*/score.ts`) and keep Playwright E2E tests focused on critical smoke paths (one full session per game, daily run, and paywall/error flows).
+- Pure game logic tests (Vitest):
+  - Same seed + level must produce the exact same round output.
+  - Every game must include a simulated-player test verifying the N-up/1-down staircase settles near its mode target (Steady ~84%, Sharp ~79%, Savage ~71%) within 40 trials and ends on a success.
+  - Mock `next/navigation` hooks and data-access functions rather than global `fetch` when testing Next.js client/UI code.
+- Playwright E2E rules:
+  - Run against the production build (`npm run build && npm run start`), not `next dev`, to avoid HMR flakiness.
+  - Avoid hardcoded `page.waitForTimeout(...)`; use adaptive web-first assertions (`await expect(locator).toBeVisible()`).
+  - Verify `notFound()` and `error.tsx` boundaries render cleanly on dynamic routes.
+- Visual & feel checks:
+  - Confirm games using PixiJS, Phaser, Three.js/R3F, or Rive mount cleanly, dispose GPU/canvas resources on unmount, and show no console errors during a full session.
+  - Never commit real user emails, names, or secrets in test fixtures; use synthetic/factory data only.
