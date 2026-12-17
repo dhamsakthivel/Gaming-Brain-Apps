@@ -1,0 +1,17 @@
+---
+description: Core rules and upgraded tech stack for the brain games app
+alwaysApply: true
+---
+- Read `docs/PROMPT.md` (Part 1) sections 2, 3, 9, and 11 before any change. Product rules in section 2 are non-negotiable.
+- Follow `docs/GAME-FEEL.md` for every game: 3+ twists, feedback under 100 ms, combos, haptics, and 10-second no-manual onboarding.
+- TypeScript strict, no `any`. Keep game logic pure and unit-tested, completely separate from rendering.
+- All player-facing text goes in `content/copy.ts`. Never claim the app improves IQ, treats any condition, or makes money or wishes come true.
+- Tech stack:
+  - App shell & UI: Next.js (App Router), React, Tailwind CSS.
+  - 2D action & shaders: PixiJS v8 (WebGL 2 primary, WebGPU progressive enhancement).
+  - 2D arcade & physics: Phaser (only when camera/physics/tilemaps are needed).
+  - 3D spatial games: Three.js + React Three Fiber (R3F).
+  - Characters & UI juice: Rive (`@rive-app/react-canvas`).
+  - Audio & haptics: Web Audio API / Howler.js + Capacitor Haptics.
+- One game or one milestone per branch and pull request. Ask before adding a dependency not listed above.
+- Never put secrets in code or chat. Read keys from environment variables (`.env.local`).
