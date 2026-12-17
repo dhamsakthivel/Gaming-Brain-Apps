@@ -39,11 +39,13 @@ export type VaultObjectId = (typeof sprites.vault)[number];
 export type PatternId = (typeof sprites.pattern)[number];
 
 export const sounds = {
-  tap: { wave: "sine" as const, freq: 620, dur: 0.04, gain: 0.04 },
-  ok: { wave: "triangle" as const, notes: [523, 659, 784], dur: 0.09, gain: 0.05 },
-  close: { wave: "sine" as const, freq: 311, dur: 0.12, gain: 0.04 },
-  best: { wave: "triangle" as const, notes: [523, 659, 784, 1046], dur: 0.1, gain: 0.06 },
-  tick: { wave: "square" as const, freq: 180, dur: 0.03, gain: 0.02 },
+  tap: { wave: "sine" as const, freq: 520, dur: 0.04, gain: 0.03 },
+  ok: { wave: "sine" as const, notes: [523, 659, 784], dur: 0.11, gain: 0.04 },
+  close: { wave: "sine" as const, freq: 196, dur: 0.08, gain: 0.02 },
+  best: { wave: "sine" as const, notes: [523, 659, 784, 1046], dur: 0.1, gain: 0.045 },
+  combo: { wave: "sine" as const, notes: [392, 494, 587, 784], dur: 0.08, gain: 0.04 },
+  tick: { wave: "sine" as const, freq: 240, dur: 0.03, gain: 0.015 },
+  pad: { wave: "sine" as const, freq: 98, dur: 2.4, gain: 0.012 },
 };
 
 export type SoundId = keyof typeof sounds;

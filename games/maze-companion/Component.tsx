@@ -40,7 +40,7 @@ export function MazeGame({ round, onTrial }: GameProps) {
               disabled={!open}
               aria-label={cheese ? copy.maze.cheese : copy.maze.cell}
               className="h-6 w-full"
-              style={{ background: open ? (here ? "#F0A05A" : hint ? "#F2C14E" : "#141C2E") : "#07111F" }}
+              style={{ background: open ? (here ? "var(--lantern)" : hint ? "var(--gold)" : "var(--bg-raised)") : "var(--bg)" }}
               onClick={() => {
                 if (!open) return;
                 const row = Math.floor(cell / size);

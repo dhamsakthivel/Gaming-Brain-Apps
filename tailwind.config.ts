@@ -25,14 +25,16 @@ const config: Config = {
         onpaper: "var(--ink-on-paper)",
       },
       fontFamily: {
-        display: "var(--font-display), Georgia, serif",
-        body: "var(--font-body), sans-serif",
+        display: "var(--font-sans), sans-serif",
+        body: "var(--font-sans), sans-serif",
       },
       borderRadius: {
         card: "var(--radius-card)",
       },
       fontSize: {
-        base: ["1.0625rem", "1.55"],
+        xs: ["1rem", "1.4"],
+        sm: ["1rem", "1.45"],
+        base: ["1rem", "1.55"],
       },
     },
   },
