@@ -46,7 +46,7 @@ export function FireflyGame({ round, onTrial }: GameProps) {
               style={{
                 left: `${fly.x}%`,
                 top: `${fly.y}%`,
-                background: fly.gold ? "#F2C14E" : fly.id.charCodeAt(1) % 2 === 0 ? "#7EE0C6" : "#F6F0E8",
+                background: fly.gold ? "var(--gold)" : fly.id.charCodeAt(1) % 2 === 0 ? "var(--mist)" : "var(--ink)",
                 opacity: on ? 0.35 : 1,
               }}
               onClick={() => {

@@ -151,9 +151,9 @@ function facePoints(slot: FoldFace["slot"]): string {
 }
 
 function slotFill(slot: FoldFace["slot"]): string {
-  if (slot === "top") return "#F4E7D4";
-  if (slot === "front") return "#E7D3B5";
-  return "#F2C14E";
+  if (slot === "top") return "var(--paper)";
+  if (slot === "front") return "var(--ink)";
+  return "var(--gold)";
 }
 
 function faceTransform(face: FoldFace): string {

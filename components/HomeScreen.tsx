@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LegalLine, TopBar } from "@/components/Chrome";
+import { Pilot } from "@/components/Pilot";
 import { Paywall, unlockFromConfirm } from "@/components/Paywall";
 import { copy } from "@/content/copy";
 import { localDateString } from "@/lib/dates";
@@ -98,6 +99,9 @@ export function HomeScreen() {
             <p className="text-sm uppercase tracking-[0.18em] text-lantern">{copy.home.pick}</p>
             <h1 className="mt-2 font-display text-5xl leading-none">{copy.home.games}</h1>
             <p className="mt-3 max-w-xl text-lg text-muted">{copy.home.testBody}</p>
+            <div className="mt-4">
+              <Pilot line={copy.pilot.lines[new Date().getUTCDate() % copy.pilot.lines.length] ?? copy.pilot.lines[0]!} />
+            </div>
           </div>
           {LAUNCH_ORDER.map((id) => {
             const last = data.games[id].lastResult;

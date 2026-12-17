@@ -46,7 +46,7 @@ export function StarGame({ round, onTrial }: GameProps) {
               aria-label={copy.star.star}
               disabled={!recall}
               className="absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
-              style={{ left: `${star.x}%`, top: `${star.y}%`, background: on ? "#F2C14E" : "#141C2E" }}
+              style={{ left: `${star.x}%`, top: `${star.y}%`, background: on ? "var(--gold)" : "var(--bg-raised)" }}
               onClick={() => {
                 if (!recall || taps.includes(star.id)) return;
                 const next = [...taps, star.id];

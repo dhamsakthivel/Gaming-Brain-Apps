@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { theme } from "@/theme/default";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -10,8 +11,8 @@ export default function AppleIcon() {
         style={{
           width: 180,
           height: 180,
-          background: "#07111F",
-          color: "#F0A05A",
+          background: theme.color.bg,
+          color: theme.color.lantern,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

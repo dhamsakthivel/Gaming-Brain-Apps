@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copy } from "@/content/copy";
+import { theme } from "@/theme/default";
 import type { GameProps } from "@/games/types";
 import { isCatalogRound, type CatalogRound } from "@/games/catalog/round";
 import { tapJuice } from "@/systems/juice";
@@ -55,7 +56,7 @@ function RoundView({
 function faceFor(label: string): { color: string; radius: string } {
   let hash = 0;
   for (const char of label) hash = (hash * 33 + char.charCodeAt(0)) % 997;
-  const colors = ["#7EC8E3", "#F28C38", "#F2C14E", "#A598FF", "#7EE0C6", "#F0A0C0"];
+  const colors = theme.tile;
   const radii = ["999px", "18px", "40% 60% 50% 50%", "8px 28px"];
   return { color: colors[hash % colors.length] ?? colors[0]!, radius: radii[hash % radii.length] ?? "18px" };
 }
@@ -82,8 +83,8 @@ function FaceButton({
       type="button"
       className={`play-press min-h-16 px-4 text-lg ${motion && !long ? "play-drift" : ""} ${long ? "w-full text-left" : "w-[46%]"}`}
       style={{
-        background: selected ? "#F0A05A" : face.color,
-        color: "#07111F",
+        background: selected ? "var(--lantern)" : face.color,
+        color: "var(--bg)",
         borderRadius: long ? "18px" : face.radius,
         animationDelay: `${index * 0.18}s`,
       }}
@@ -175,7 +176,7 @@ function GoView({ round, onPick }: { round: CatalogRound; onPick: (choice: strin
     };
   }, [round.answer, round.delayMs, round.windowMs]);
   return (
-    <button type="button" className="play-pulse min-h-40 rounded-3xl text-3xl" style={{ background: stopped ? "#F0A05A" : "#7EE0C6", color: "#07111F" }} onClick={() => onPick("tap")}>
+    <button type="button" className="play-pulse min-h-40 rounded-3xl text-3xl" style={{ background: stopped ? "var(--lantern)" : "var(--mist)", color: "var(--bg)" }} onClick={() => onPick("tap")}>
       {stopped ? copy.catalog.stop : copy.catalog.go}
     </button>
   );
@@ -215,7 +216,7 @@ function RhythmView({ round, onPick, reducedMotion }: { round: CatalogRound; onP
     <button
       type="button"
       className="play-pulse min-h-40 rounded-full text-2xl"
-      style={{ background: open ? "#7EE0C6" : "#1C2430", color: open ? "#07111F" : "#F4EDE2" }}
+      style={{ background: open ? "var(--mist)" : "var(--bg-sunk)", color: open ? "var(--bg)" : "var(--ink)" }}
       onClick={() => {
         if (open) hits.current += 1;
       }}
@@ -250,7 +251,7 @@ function FlashView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
     <button
       type="button"
       className="play-pulse min-h-40 rounded-3xl text-3xl"
-      style={{ background: item.mark === "good" ? "#F0C14A" : "#243044", color: "#F4EDE2" }}
+      style={{ background: item.mark === "good" ? "var(--gold)" : "var(--bg-sunk)", color: "var(--ink)" }}
       onClick={() => {
         if (item.mark === "good") hits.current += 1;
         else misses.current += 1;
@@ -321,7 +322,7 @@ function TrackView({ round, onPick, reducedMotion }: { round: CatalogRound; onPi
         pointer.current = ((event.clientX - rect.left) / rect.width) * 100;
       }}
     >
-      <div className="absolute top-1/2 h-16 w-16 -translate-y-1/2 rounded-full" style={{ left: `${target}%`, background: edge ? "#7EE0C6" : "#F0C14A", transform: reducedMotion ? "translate(-50%, -50%)" : undefined }} />
+      <div className="absolute top-1/2 h-16 w-16 -translate-y-1/2 rounded-full" style={{ left: `${target}%`, background: edge ? "var(--mist)" : "var(--gold)", transform: reducedMotion ? "translate(-50%, -50%)" : undefined }} />
       {edge ? (
         <button type="button" className="absolute bottom-3 left-1/2 min-h-12 -translate-x-1/2 rounded-2xl bg-cream px-4 text-night" onClick={() => onPick(target > 42 && target < 62 ? "held" : "miss")}>
           {copy.catalog.step}
@@ -351,7 +352,7 @@ function SlideView({ round, onPick }: { round: CatalogRound; onPick: (choice: st
   return (
     <div className="grid grid-cols-2 gap-2">
       {tiles.map((id, index) => (
-        <button key={`${id}-${index}`} type="button" className="min-h-20 rounded-2xl text-lg" style={{ background: id === "0" ? "transparent" : "#F4EDE2", color: "#07111F" }} onClick={() => swap(index)}>
+        <button key={`${id}-${index}`} type="button" className="min-h-20 rounded-2xl text-lg" style={{ background: id === "0" ? "transparent" : "var(--paper)", color: "var(--ink-on-paper)" }} onClick={() => swap(index)}>
           {id === "0" ? "" : round.options.find((option) => option.id === id)?.label}
         </button>
       ))}
