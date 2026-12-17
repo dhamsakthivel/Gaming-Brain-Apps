@@ -11,30 +11,56 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-body), "Outfit", sans-serif;
+  font-family: var(--font-sans), "Space Grotesk", sans-serif;
+  font-size: 16px;
 }
 
 body {
   min-height: 100dvh;
 }
 
-body::before {
-  content: "";
+.starfield {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  background-color: var(--bg);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-raised) 100%);
+}
+
+.starfield-far,
+.starfield-near {
+  position: absolute;
+  inset: -30%;
   background-image:
-    radial-gradient(900px 480px at 100% -10%, color-mix(in oklab, var(--lantern) 26%, transparent), transparent 60%),
-    radial-gradient(700px 420px at -15% 110%, color-mix(in oklab, var(--iris) 22%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in oklab, var(--bg) 70%, black), var(--bg));
+    radial-gradient(circle, color-mix(in oklab, var(--ink) 80%, transparent) 1px, transparent 1.5px),
+    radial-gradient(circle, color-mix(in oklab, var(--mist) 70%, transparent) 1px, transparent 1.6px);
+  background-size: 140px 160px, 220px 260px;
+  background-position: 0 0, 40px 80px;
+  opacity: 0.55;
+  animation: star-drift 80s linear infinite;
+}
+
+.starfield-near {
+  background-size: 72px 90px, 110px 140px;
+  opacity: 0.8;
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+
+@keyframes star-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-90px, -140px, 0);
+  }
 }
 
 h1,
 h2,
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-sans), "Space Grotesk", sans-serif;
   font-weight: 560;
   letter-spacing: -0.03em;
 }
@@ -51,9 +77,10 @@ input {
 }
 
 .card {
-  background: color-mix(in oklab, var(--bg-raised) 92%, transparent);
-  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-raised) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--mist) 28%, var(--line));
   border-radius: var(--radius-card);
+  backdrop-filter: blur(16px);
   box-shadow: 0 24px 60px color-mix(in oklab, black 35%, transparent);
 }
 
@@ -93,7 +120,9 @@ input {
   transform: scale(0.94);
 }
 
-.glow {
+.glow,
+a.bg-lantern,
+button.bg-lantern {
   box-shadow: var(--glow);
 }
 

@@ -169,6 +169,7 @@ export function SessionRunner({
       streak.current += 1;
       setLights(streak.current);
       setCheer(streak.current >= 3 ? copy.session.run(streak.current) : copy.session.nice);
+      if (streak.current >= 3 && streak.current % 3 === 0) playSound("combo", data.settings.sound);
     }
     advance(next);
   }

@@ -29,7 +29,7 @@ function readPayload(url: string, raw: Buffer | null): string {
   return parts.join("\n");
 }
 
-test("home page uses Night Lights and logs app_opened", async ({ page }) => {
+test("home page uses the Space theme and logs app_opened", async ({ page }) => {
   const captured: string[] = [];
   await page.route("**/*posthog.com/**", async (route) => {
     const url = route.request().url();
@@ -44,11 +44,11 @@ test("home page uses Night Lights and logs app_opened", async ({ page }) => {
   });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "The lane" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The star map" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find your start" })).toBeVisible();
 
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe("rgb(7, 17, 31)");
+  expect(background).toBe("rgb(11, 16, 38)");
 
   await expect.poll(() => captured.join("\n"), { timeout: 15_000 }).toContain("app_opened");
 });

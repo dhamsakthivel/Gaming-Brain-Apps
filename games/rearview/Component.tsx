@@ -8,7 +8,7 @@ function isRound(value: unknown): value is RearRound {
   return Boolean(value && typeof value === "object" && "current" in value);
 }
 
-const FILL: Record<string, string> = { gold: "#F2C14E", mist: "#7EE0C6", iris: "#A598FF" };
+const FILL: Record<string, string> = { gold: "var(--gold)", mist: "var(--mist)", iris: "var(--iris)" };
 
 export function RearGame({ round, onTrial }: GameProps) {
   const stimulus = isRound(round) ? round : null;
@@ -21,7 +21,7 @@ export function RearGame({ round, onTrial }: GameProps) {
         className="grid h-36 w-36 place-items-center"
         style={{
           borderRadius: sign.shape === "circle" ? 999 : sign.shape === "diamond" ? 8 : 16,
-          background: FILL[sign.color] ?? "#F2C14E",
+          background: FILL[sign.color] ?? "var(--gold)",
           transform: sign.shape === "diamond" ? "rotate(45deg)" : undefined,
         }}
         aria-label={`${sign.color} ${sign.shape}`}

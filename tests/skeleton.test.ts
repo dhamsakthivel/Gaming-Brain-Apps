@@ -6,12 +6,13 @@ import { recentEvents, track } from "@/systems/analytics";
 import { theme, themeCssVars } from "@/theme/default";
 
 describe("milestone 1 skeleton", () => {
-  it("wires Night Lights colours onto CSS variables", () => {
+  it("wires the Space colours onto CSS variables", () => {
     const vars = themeCssVars();
+    expect(theme.id).toBe("space");
     expect(vars["--bg"]).toBe(theme.color.bg);
-    expect(vars["--lantern"]).toBe("#F0A05A");
+    expect(vars["--lantern"]).toBe("#FFB547");
     expect(vars["--glow"]).toContain(theme.color.lantern);
-    expect(theme.color.bg).toBe("#07111F");
+    expect(theme.color.bg).toBe("#0B1026");
   });
 
   it("keeps the clients idle when keys are absent", () => {

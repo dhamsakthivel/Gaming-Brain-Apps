@@ -42,8 +42,8 @@ export function DrawGame({ round, onTrial }: GameProps) {
         className="grid h-40 w-40 place-items-center text-2xl"
         style={{
           borderRadius: go ? 999 : 12,
-          background: go ? "#7EE0C6" : "#F0A05A",
-          color: "#07111F",
+          background: go ? "var(--mist)" : "var(--lantern)",
+          color: "var(--bg)",
         }}
       >
         {go ? copy.draw.green : copy.draw.red}

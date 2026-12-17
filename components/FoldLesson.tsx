@@ -45,7 +45,7 @@ function Face({ kind, label }: { kind: "dot" | "arc" | "diamond" | null; label: 
       >
         <PatternMark kind={kind} size={28} />
       </span>
-      <span className="mt-1 h-4 text-[11px] text-muted">{label}</span>
+      <span className="mt-1 h-5 text-base text-muted">{label}</span>
     </span>
   );
 }
@@ -55,8 +55,8 @@ function MiniCube({ front, top }: { front: "dot" | "diamond"; top: "arc" }) {
     <div className="relative mx-auto h-24 w-36 text-onpaper">
       <svg viewBox="0 0 160 110" className="h-full w-full" aria-hidden="true">
         <polygon points="80,18 118,38 80,58 42,38" fill={paper} stroke={ink} />
-        <polygon points="42,38 80,58 80,92 42,72" fill="#E7D3B5" stroke={ink} />
-        <polygon points="118,38 80,58 80,92 118,72" fill="#F2C14E" stroke={ink} />
+        <polygon points="42,38 80,58 80,92 42,72" fill={theme.color.muted} stroke={ink} />
+        <polygon points="118,38 80,58 80,92 118,72" fill={theme.color.gold} stroke={ink} />
       </svg>
       <span className="absolute left-[44%] top-[22%]" style={{ color: ink }}>
         <PatternMark kind={top} size={16} />

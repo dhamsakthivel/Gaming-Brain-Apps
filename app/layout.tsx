@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import type { CSSProperties } from "react";
 import { Providers } from "@/components/Providers";
 import { copy } from "@/content/copy";
-import { themeCssVars } from "@/theme/default";
+import { theme, themeCssVars } from "@/theme/default";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const body = Outfit({ subsets: ["latin"], variable: "--font-body" });
+const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: copy.appName,
@@ -25,15 +24,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07111F",
+  themeColor: theme.color.bg,
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} style={themeCssVars() as CSSProperties}>
+    <html lang="en" className={sans.variable} style={themeCssVars() as CSSProperties}>
       <body>
+        <div className="starfield" aria-hidden="true">
+          <div className="starfield-far" />
+          <div className="starfield-near" />
+        </div>
         <Providers>{children}</Providers>
       </body>
     </html>

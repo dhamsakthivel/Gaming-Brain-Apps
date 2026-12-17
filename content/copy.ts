@@ -4,7 +4,7 @@ import { catalogBlurbs, catalogExamples, catalogGoals, catalogNames, catalogStep
 
 export const copy = {
   appName: "Vesper Lane",
-  tagline: "Short nights. Sharp reflexes. Stats you can see.",
+  tagline: "A short daily mission. Sharp reflexes. Stats you can see.",
   legal:
     "Vesper Lane is a game. It does not measure intelligence, prevent illness, or change how you do your job.",
   a11y: {
@@ -158,18 +158,18 @@ export const copy = {
     },
   },
   home: {
-    eyebrow: "Tonight's loop",
-    title: "Five games. One sitting.",
-    body: "Same seed worldwide. About five minutes. Free every night.",
-    start: "Start the night",
+    eyebrow: "Daily mission",
+    title: "Five games. One mission.",
+    body: "Same seed worldwide. About five minutes. Free every day.",
+    start: "Start the mission",
     placement: "Find your start",
     placementBody: "Four short games set your opening level. No score to flunk.",
     doneTitle: "You closed the loop.",
     doneBody: "Come back tomorrow for a new seed — or keep the night going.",
     share: "Share tonight",
-    sheet: "Character sheet",
-    sheetEmpty: "Your sheet fills in after the opening round.",
-    games: "The lane",
+    sheet: "Pilot profile",
+    sheetEmpty: "Your profile fills in after the opening round.",
+    games: "The star map",
     pick: "Pick a game",
     testBody: "Choose a game. When you move to the next one, the result stays on the list.",
     play: "Play",
@@ -184,7 +184,7 @@ export const copy = {
     continue: "Continue the night",
   },
   stats: {
-    title: "Your sheet",
+    title: "Pilot profile",
     day1: "Day 1",
     best: "Best",
     now: "Now",
@@ -344,7 +344,7 @@ export const copy = {
   },
   radar: {
     name: "Radar Rush",
-    blurb: "A flash at the centre, a signal on the ring. How brief can you go?",
+    blurb: "Ship's radar. A flash at the centre, a signal on the ring.",
     hook: "Can you see in 50 milliseconds?",
     how: "Watch the flash. Pick the centre ship, then the signal's seat.",
     keys: "Keys: 1 and 2 for the ships, then Q W E A D Z X C around the ring.",
@@ -372,7 +372,7 @@ export const copy = {
   },
   market: {
     name: "Night Market",
-    blurb: "You run a lantern stall. Orders walk up. The queue waits.",
+    blurb: "Trading post on the station. Orders dock. The queue waits.",
     hook: "Regulars come back, and the orders get longer.",
     how: "Watch each order, then serve it from the counter.",
     study: "Listen…",
@@ -401,7 +401,7 @@ export const copy = {
   },
   switch: {
     name: "Switchback",
-    blurb: "Sort the train before the junction. The sign changes.",
+    blurb: "Hyperspace junction. Sort the rail before the switch.",
     hook: "The moment you notice you're quicker after a switch.",
     how: "Left or right, by the sign. Arrows or a swipe.",
     left: "Left track",
@@ -417,7 +417,7 @@ export const copy = {
   },
   fold: {
     name: "Fold Up",
-    blurb: "A flat paper of six squares. Pick the cube it folds into.",
+    blurb: "A cargo crate, drawn flat. Pick the crate it folds into.",
     hook: "It looks impossible until it folds.",
     how: "Match the front, the top, and the right side. Early on, a turned mark still counts.",
     prompt: "Which cube does this paper fold into?",
@@ -435,7 +435,7 @@ export const copy = {
   },
   vault: {
     name: "Vault",
-    blurb: "A door that opens with something you saw days ago.",
+    blurb: "The ship's vault. It opens with a key you saw days ago.",
     hook: "The vault keeps what you didn't know you kept.",
     how: "Watch the reel. Later, pick the one you've seen.",
     reel: "Into the vault.",
@@ -605,6 +605,15 @@ export const copy = {
     backValley: "Back to the valley",
     myKites: "My kites",
     gate: "Sky gate",
+  },
+  pilot: {
+    name: "Pip",
+    label: "Pilot companion",
+    lines: [
+      "Radar's clear. Take the mission when you're ready.",
+      "Steady hands. The star map keeps every mark.",
+      "A short hop still counts.",
+    ],
   },
   newPlayer: {
     ask: "New to these games?",
