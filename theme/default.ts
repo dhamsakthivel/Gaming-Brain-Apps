@@ -32,6 +32,7 @@ export const theme = {
     control: "18px",
     pill: "999px",
   },
+  glow: "0 0 0 1px color-mix(in oklab, #F0A05A 45%, transparent), 0 20px 70px color-mix(in oklab, #F0A05A 18%, transparent)",
   font: {
     display: "Fraunces",
     body: "Outfit",
@@ -67,6 +68,9 @@ export function themeCssVars(): Record<string, string> {
     "--shadow": theme.color.shadow,
     "--paper": theme.color.paper,
     "--ink-on-paper": theme.color.inkOnPaper,
+    "--radius-control": theme.radius.control,
+    "--radius-pill": theme.radius.pill,
+    "--glow": theme.glow,
     "--radius-card": theme.radius.card,
     "--game-radar": theme.game["radar-rush"].accent,
     "--game-market": theme.game["night-market"].accent,

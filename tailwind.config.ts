@@ -30,6 +30,11 @@ const config: Config = {
       },
       borderRadius: {
         card: "var(--radius-card)",
+        control: "var(--radius-control)",
+        pill: "var(--radius-pill)",
+      },
+      boxShadow: {
+        glow: "var(--glow)",
       },
       fontSize: {
         base: ["1.0625rem", "1.55"],
