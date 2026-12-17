@@ -1,0 +1,19 @@
+---
+description: Architecture, rendering, and performance rules for files inside games/
+globs: games/**
+alwaysApply: false
+---
+- Every game exports the `GameModule` interface from `docs/PROMPT.md` section 5.
+- Difficulty only through `engine/difficulty.ts`. No game-specific difficulty code.
+- Seeded randomness only (`engine/rng.ts`). No `Math.random()` inside games.
+- Each game folder contains: `index.ts`, `levels.ts`, `generate.ts`, `score.ts`, `twists.ts`, `Component.tsx`, `README.md`, and tests (plus `roles.ts` once visual flavours are added).
+- Keep React out of 60 fps loops: run movement, particles, and tween math inside PixiJS ticker, Phaser `update`, or R3F `useFrame`. Send only high-level events (`onTrialComplete`, `onScoreChange`) back to React/Zustand.
+- PixiJS v8 rules:
+  - Construct `new Application()`, then `await app.init({...})` and append `app.canvas`. Never use v7 `Loader` or `beginFill`.
+  - Load assets via `await Assets.load(...)` before building sprites, and clean up with `destroy()` / `Assets.unload()` on unmount.
+- Three.js / R3F rules:
+  - Cap `devicePixelRatio` at `2`, use `frameloop="demand"` for idle puzzle states, mutate objects via refs in `useFrame` (never `setState`), and keep mobile draw calls low (~under 100).
+- Rive rules:
+  - Drive mascots and UI feedback via state-machine inputs (`isCorrect`, `comboLevel`, `isIdle`) instead of unmounting/remounting canvases.
+  - Lazy-load `.riv` assets with `Suspense` and always provide a graceful fallback if an animation fails to load.
+- Accessibility & comfort: support keyboard play, pair colors with distinct shapes/icons, respect reduced-motion (disable shake/heavy particles) and quiet mode (keep haptics).
